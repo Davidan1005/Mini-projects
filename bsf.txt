@@ -1,0 +1,8 @@
+what this code needs to do:
+get first node
+add it's neighbour to queue if they haven't been visited before
+visited an unvisited node
+is it our guy?
+no? do the neighbour thing again
+yes end code
+print every move it makes
