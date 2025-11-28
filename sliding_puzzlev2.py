@@ -6,6 +6,7 @@ class Puzzle():
     def __init__(self):
         self.puzzle = [[1, 2, 3], [4, 5, 6], [7, 8, 0]]
 
+
         self.neighbours = {(0, 0): ((0, 1), (1, 0)),
                            (0, 1): ((0, 0), (1, 1), (0, 2)),
                            (0, 2): ((0, 1), (1, 2)),
@@ -48,6 +49,7 @@ class Puzzle():
                     return (row, column)
 
     def check_tile_neighbours(self, tile):
+        """This guy returns coordinates of neighbours"""
         tile_position = self.check_tile_position(tile)
         neighbours = self.neighbours[tile_position]
         return neighbours
@@ -129,7 +131,7 @@ class Puzzle():
         return self.access_tile(next_tile_coords)
 
     def clockwise_rotate(self):
-        if self.check_tile_position not in self.middle:
+        if self.check_tile_position(0) not in self.middle:
 
             border_order = self.get_border_order()
             
@@ -144,12 +146,30 @@ class Puzzle():
             self.puzzle[2][0] = border_order[5]
             self.puzzle[1][0] = border_order[6]
             self.display_puzzle()
-# I want this to first find the first number in the border order that isn't solved
-# I want it to then center 0 without messing up stuff it has solved already
-# I want it to then move the missing number to the middle, make space for it where it should be 
-# Manipulate the border so that the edges are now the corners
-# Make the swap and start again
 
+    def place_at_top_right(self,tile):
+        """Places a tile at the bottom left corner so a tile can be placed after it"""
+        if self.check_tile_position(tile) == (1,1):
+            self.center_zero()
+            self.swap(self.get_optimal_edge(),0)
+
+        while self.check_tile_position(tile) != (0,2):
+            self.clockwise_rotate()
+
+    # def pick_optimal_neighbour(self,tile):
+    #     neighbours = 
+
+
+    def make_space_at_right_edge(self):
+        while self.access_tile((1,2)) != 0:
+            if self.check_tile_position(0) in self.corners:
+                self.swap(0,self.get_optimal_edge())
+            if self.check_tile_position(0) in self.edges:
+                self.swap(0,self.access_tile((0,0)))
+            if self.check_tile_position(0) == (1,1):
+                self.swap(0,self.access_tile((1,2)))
+
+            self.display_puzzle()
 
     def sort_border_order(self):
         solution_key = [1, 2, 3, 6, 8, 5, 7, 4]
@@ -157,44 +177,29 @@ class Puzzle():
 
 
         while self.check_border_solved() == False:
-            current_coords = self.check_tile_position(solution_key[solved])
-            next_tile = self.check_next_tile(solution_key[solved])
+            current_tile = solution_key[solved]
+            current_coords = self.check_tile_position(current_tile)
+
+            next_tile = self.check_next_tile(current_tile)
 
             if next_tile == solution_key[solved -7]:
                 continue
             else:
-                self.center_zero()
-                self.swap(0,self.get_optimal_edge())
+                self.place_at_top_right(current_tile)
+                self.make_space_at_right_edge()
 
-            
-
-            
+    
             break
 
-            
-
-
-# 
-
- # Ideas:
- # center the zero
- # pick the number in the edge closest to the end of the list and center it
- # checkt the first number in the border order's postion
- # check the next number in the next position indicated by the border order actually
- # If it is correct move on
- # If it is not correct then perform an operation  to get it done (Main challenge here)
- # keep doing this till border order is solved
- # once border order is solved then perform the operation to finish the solution. this part should be trivia;
-    # def solve_puzzle(self):
-    #     self.center_zero()
-    #     self.swap(0,self.get_optimal_edge())
+    
         
 
 
 puzzle1 = Puzzle()
 
 puzzle1.randomise_puzzle()
+
 puzzle1.display_puzzle()
 
 
-puzzle1.sort_border_order()
+puzzle1.make_space_at_right_edge()
